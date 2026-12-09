@@ -7,6 +7,7 @@
  *   (host 와 router/pinia 충돌 없음 — 통짜 앱 통합의 표준 패턴)
  * - 단독 실행(main.ts)도 이 함수를 재사용한다.
  */
+import { setHiddenFeatures } from '@/app/embedOptions'
 import { createApp, watch, type App as VueApp } from 'vue'
 import { createPinia } from 'pinia'
 import App from './App.vue'
@@ -33,6 +34,8 @@ let stopFeatureWatch: (() => void) | null = null
  *                         우선하여 프로젝트 간 분석 결과를 격리한다.
  * @param opts.hideNav     host 가 자기 레일에 메뉴를 그릴 때 true — analyzer 왼쪽 메뉴(SideNav)를 숨긴다.
  *                         메뉴 이동은 setFeature(id), 현재 메뉴는 onFeatureChange(id) 로 주고받는다.
+ * @param opts.hiddenFeatures 감출 기능 id(features.config) — 그 메뉴로 못 가고, 그 기능에 기대는
+ *                         버튼도 숨는다(예: ['datasources'] — 데이터 소스 연결을 안 쓰는 판).
  */
 export function mount(
   el: string | Element,
@@ -42,9 +45,13 @@ export function mount(
     neo4j?: Neo4jConnection
     neo4jDatabase?: string
     hideNav?: boolean
+    hiddenFeatures?: readonly string[]
     onFeatureChange?: (featureId: string) => void
   } = {},
 ): () => void {
+  // 감출 기능은 화면이 그려지기 전에 정한다 — 첫 화면부터 버튼이 안 보이게.
+  setHiddenFeatures(opts.hiddenFeatures)
+
   // 앱 설정 초기화 (document.title 등)
   initializeAppSettings()
 
@@ -95,6 +102,7 @@ export function unmount(): void {
   app?.unmount()
   app = null
   nav = null
+  setHiddenFeatures(null)
 }
 
 /** host 레일에서 메뉴를 고를 때 — features.config 의 id (upload · datasources · graph · schema …). */

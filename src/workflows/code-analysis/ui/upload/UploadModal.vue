@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isFeatureHidden } from '@/app/embedOptions'
 import { ref, watch, computed, nextTick, onMounted } from 'vue'
 import UploadTree from './UploadTree.vue'
 import AddMenu from './AddMenu.vue'
@@ -66,10 +67,13 @@ const datasourceIcons: Record<string, string> = {
   mongodb: '🍃',
 }
 
+// 데이터 소스 연결을 감춘 판(host 의 hiddenFeatures) — 고르기 · 새로 추가 · FK 추론(표본을 읽는다)을 안 보인다
+const datasourcesHidden = isFeatureHidden('datasources')
+
 // 데이터 소스 목록 로드
 onMounted(async () => {
   await Promise.all([
-    datasourcesStore.fetchDatasources(),
+    datasourcesHidden ? Promise.resolve() : datasourcesStore.fetchDatasources(),
     nextTick().then(() => modalRef.value?.focus()),
   ])
 })
@@ -363,7 +367,7 @@ const moveFileRelPath = (sourceRelPath: string, targetFolderRelPath: string) => 
       
       <div class="modal-body">
         <!-- 상단: 데이터 소스 + 소스 타입 선택 -->
-        <div class="top-row">
+        <div v-if="!datasourcesHidden" class="top-row">
           <!-- 타겟 데이터 소스 선택 -->
           <div class="source-type-group">
             <label class="form-label form-label--compact">
@@ -437,7 +441,7 @@ const moveFileRelPath = (sourceRelPath: string, targetFolderRelPath: string) => 
         </div>
         
         <!-- FK 관계 자동 추론 옵션 -->
-        <div class="options-row">
+        <div v-if="!datasourcesHidden" class="options-row">
           <label class="checkbox-option" :title="'컬럼명 유사도와 샘플 데이터를 분석하여 FK 관계를 자동으로 추론합니다.\n⚠️ 테이블이 많을 경우 시간이 오래 걸릴 수 있습니다.'">
             <input type="checkbox" v-model="inferFkRelations" />
             <span class="checkbox-label">FK 관계 자동 추론</span>

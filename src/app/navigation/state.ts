@@ -1,3 +1,4 @@
+import { isFeatureHidden } from '@/app/embedOptions'
 import { defineStore, storeToRefs } from 'pinia'
 import { ref } from 'vue'
 import type { FeatureNavigationPort } from '@/shared/navigation/featureNavigation'
@@ -10,10 +11,12 @@ export const useAppNavigationStore = defineStore('app-navigation', () => {
   const handoffs = ref<Record<string, unknown>>({})
 
   function setActiveFeature(featureId: string): void {
+    if (isFeatureHidden(featureId)) return  // host 가 감춘 기능 — 다른 화면의 링크로도 들어가지 않는다
     activeFeatureId.value = featureId
   }
 
   function openFeature<T>(featureId: string, payload?: T): void {
+    if (isFeatureHidden(featureId)) return
     if (payload !== undefined) {
       handoffs.value = { ...handoffs.value, [featureId]: payload }
     }

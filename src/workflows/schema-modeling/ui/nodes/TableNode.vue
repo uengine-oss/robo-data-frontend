@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isFeatureHidden } from '@/app/embedOptions'
 import { Handle, Position } from '@vue-flow/core'
 import { computed, inject, ref } from 'vue'
 import type { SchemaModelingColumn } from '../../application/schemaCatalogDiscovery'
@@ -141,6 +142,9 @@ function handleLoadRelated(e: Event) {
   })
 }
 
+// 표 데이터 조회는 데이터 소스 연결(fabric)로 읽는다 — 그 기능을 감춘 판에서는 버튼도 감춘다
+const queryHidden = isFeatureHidden('datasources')
+
 function handleQueryData(e: Event) {
   e.stopPropagation()
   // 테이블 데이터 조회 패널 열기 (멀티 데이터소스 지원)
@@ -213,6 +217,7 @@ function onColumnMouseLeave() {
       <!-- 액션(hover 시 표시 — 평소엔 공간 차지 안 함) -->
       <div class="table-node__actions">
         <button 
+          v-if="!queryHidden"
           class="table-node__action-btn table-node__action-btn--query" 
           @click="handleQueryData"
           title="테이블 데이터 조회"
