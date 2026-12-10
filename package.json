@@ -15,6 +15,7 @@
     "test:panel-projection": "node scripts/test-panel-relationship-projection.mjs",
     "test:analyze-request": "node scripts/test-analyze-request-body.mjs",
     "test:related-tables": "node scripts/test-related-tables-contract.mjs",
+    "test:node-identity": "node scripts/test-graph-node-identity.mjs",
     "type-check:panel-projection": "tsc -p tsconfig.panel-projection.json"
   },
   "dependencies": {

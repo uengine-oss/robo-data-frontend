@@ -38,7 +38,9 @@ export function extractSubLabel(labels: readonly string[]): string {
 export function convertNeo4jNode(node: Neo4jNode): GraphNode {
   const labels = (node['Labels'] || []).filter(label => !isHiddenMarker(label))
   const properties = node['Properties'] || {}
-  const logicalId = properties._id ?? properties.id
+  // 분석기는 노드의 고정 id 를 `product_id` 로 저장한다(AGE 판 · node_event 의 id 와 같은 값).
+  // 이것을 안 보면 다시 읽은 노드가 DB 내부 번호로 들어가, 스트림으로 받은 같은 노드와 두 번 보인다.
+  const logicalId = properties._id ?? properties.id ?? properties.product_id
   return {
     id: (typeof logicalId === 'string' && logicalId) || node['Node ID'],
     labels,
